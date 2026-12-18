@@ -644,7 +644,7 @@ function renderMore(){
     <button class="btn" data-a="import">Backup importieren</button><div style="height:8px"></div>
     <button class="btn danger" data-a="reset">Alle Daten löschen</button>
     <input type="file" id="imp" accept="application/json,.json" style="display:none"></div>
-  <div class="sub sm" style="text-align:center;margin:20px 0">Schwalbe · v2 · ${S.sessions.length} Einträge</div>`;
+  <div class="sub sm" style="text-align:center;margin:20px 0">Schwalbe · v3 · ${S.sessions.length} Einträge</div>`;
   $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||!Array.isArray(d.sessions))throw 0;ask(`Backup mit ${d.sessions.length} Einträgen laden? Deine aktuellen Daten werden ersetzt.`,'Laden',()=>{S={v:2,checks:d.checks||{},sessions:d.sessions};save();render();toast('Backup geladen ✓')});e.target.value=''}catch(err){toast('Datei ist kein gültiges Backup')}};rd.readAsText(f)};
 }
 function exportData(){
@@ -661,7 +661,7 @@ function toast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());con
 function celebrate(){const c=document.createElement('div');c.className='celebrate';c.innerHTML=`<div class="em">🎉</div><div class="h1" style="margin-top:16px">Sie zählt!</div><div class="sub" style="max-width:300px">Deine erste Schwalbe, die gewertet würde. Jetzt wird sie sauberer.</div><button class="btn pri" style="max-width:280px;margin-top:28px">Weiter</button>`;c.querySelector('button').onclick=()=>c.remove();document.body.appendChild(c);audioOn();beep(784,.12);setTimeout(()=>beep(1046,.12),140);setTimeout(()=>beep(1318,.3),280)}
 
 render();
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()})}
 </script>
 </body>
 </html>
